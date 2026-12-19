@@ -136,13 +136,32 @@ class PaperlessUploader {
         require(settings.serverUrl.startsWith("http://") || settings.serverUrl.startsWith("https://")) {
             "Enter a server URL beginning with http:// or https://."
         }
-        require(settings.apiToken.isNotBlank()) { "Enter your Paperless API token in settings." }
+        validateToken(settings.apiToken)?.let { throw PaperlessApiException(it) }
         val base = settings.serverUrl.trimEnd('/')
         val url = if (path.startsWith("http://") || path.startsWith("https://")) path else "$base$path"
         return Request.Builder()
             .url(url)
-            .header("Authorization", "Token ${settings.apiToken}")
+            .header("Authorization", "Token ${settings.apiToken.trim()}")
             .header("Accept", "application/json")
+    }
+
+    companion object {
+        /** Returns a user-facing problem description, or null if the token looks valid. */
+        fun validateToken(token: String): String? {
+            val trimmed = token.trim()
+            if (trimmed.isEmpty()) return "Enter your Paperless API token in settings."
+            val badIndex = trimmed.indexOfFirst { !it.isLetterOrDigit() }
+            if (badIndex >= 0) {
+                return "The API token contains an invalid character '${trimmed[badIndex]}' at position " +
+                    "${badIndex + 1}. A Paperless token is 40 letters/numbers with no dashes or spaces — " +
+                    "re-copy it from Paperless (Profile → API token)."
+            }
+            if (trimmed.length != 40) {
+                return "The API token is ${trimmed.length} characters; Paperless tokens are exactly 40. " +
+                    "Check for missing or extra characters."
+            }
+            return null
+        }
     }
 
     private fun responseError(code: Int, message: String): IOException = when (code) {

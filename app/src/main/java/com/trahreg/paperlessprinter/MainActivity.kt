@@ -66,9 +66,15 @@ class MainActivity : AppCompatActivity() {
         val saveButton = Button(this).apply {
             text = "Save settings"
             setOnClickListener {
-                runCatching { repository.save(readSettings()) }
-                    .onSuccess { connectionStatus.text = "Settings saved securely on this device." }
-                    .onFailure { connectionStatus.text = it.message ?: "Could not save settings." }
+                val settings = readSettings()
+                val tokenProblem = PaperlessUploader.validateToken(settings.apiToken)
+                if (tokenProblem != null) {
+                    connectionStatus.text = tokenProblem
+                } else {
+                    runCatching { repository.save(settings) }
+                        .onSuccess { connectionStatus.text = "Settings saved securely on this device." }
+                        .onFailure { connectionStatus.text = it.message ?: "Could not save settings." }
+                }
             }
         }
         val testButton = Button(this).apply {
