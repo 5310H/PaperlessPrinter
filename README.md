@@ -34,7 +34,7 @@ self-hosted endpoint; use HTTPS when the server is available over HTTPS.
 
 ## Build
 
-Requires JDK 17 and Android SDK platform 35:
+Requires JDK 17 and Android SDK platform 36:
 
 ```sh
 ./gradlew assembleDebug
@@ -45,6 +45,12 @@ The installable debug APK is written to
 requests and publishes it as a workflow artifact. Pushing a `v*` tag also attaches the built APK
 to a GitHub Release. No signing credentials are stored in the repository; release signing is not
 configured.
+
+For a Google Play upload, build an Android App Bundle with `./gradlew bundleRelease`. Configure
+the upload key through the `PLAY_UPLOAD_STORE_FILE`, `PLAY_UPLOAD_STORE_PASSWORD`,
+`PLAY_UPLOAD_KEY_ALIAS`, and `PLAY_UPLOAD_KEY_PASSWORD` environment variables. Without these
+variables, Gradle creates an unsigned release bundle that cannot be uploaded to Play Console.
+See [PLAY_STORE_RELEASE.md](PLAY_STORE_RELEASE.md) for the release checklist.
 
 ## Windows
 

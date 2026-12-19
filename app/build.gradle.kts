@@ -3,22 +3,47 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+val playStoreSigning = listOf(
+    "PLAY_UPLOAD_STORE_FILE",
+    "PLAY_UPLOAD_STORE_PASSWORD",
+    "PLAY_UPLOAD_KEY_ALIAS",
+    "PLAY_UPLOAD_KEY_PASSWORD",
+).associateWith { providers.environmentVariable(it).orNull }
+val hasPlayStoreSigning = playStoreSigning.values.all { !it.isNullOrBlank() }
+
 android {
     namespace = "com.trahreg.paperlessprinter"
-    compileSdk = 35
-    buildToolsVersion = "35.0.0"
+    compileSdk = 36
+    buildToolsVersion = "36.0.0"
 
     defaultConfig {
         applicationId = "com.trahreg.paperlessprinter"
         minSdk = 26
-        targetSdk = 35
+        targetSdk = 36
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildFeatures {
         buildConfig = true
+    }
+
+    if (hasPlayStoreSigning) {
+        signingConfigs {
+            create("playStore") {
+                storeFile = file(playStoreSigning.getValue("PLAY_UPLOAD_STORE_FILE")!!)
+                storePassword = playStoreSigning.getValue("PLAY_UPLOAD_STORE_PASSWORD")
+                keyAlias = playStoreSigning.getValue("PLAY_UPLOAD_KEY_ALIAS")
+                keyPassword = playStoreSigning.getValue("PLAY_UPLOAD_KEY_PASSWORD")
+            }
+        }
+    }
+
+    buildTypes {
+        getByName("release") {
+            if (hasPlayStoreSigning) signingConfig = signingConfigs.getByName("playStore")
+        }
     }
 
     compileOptions {

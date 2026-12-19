@@ -1,6 +1,9 @@
 package com.trahreg.paperlessprinter
 
 import android.content.Context
+import android.os.Handler
+import android.os.Looper
+import android.widget.Toast
 import androidx.work.CoroutineWorker
 import androidx.work.Data
 import androidx.work.ExistingWorkPolicy
@@ -37,6 +40,13 @@ class UploadWorker(context: Context, parameters: WorkerParameters) :
                 )
             }
             file.delete()
+            Handler(Looper.getMainLooper()).post {
+                Toast.makeText(
+                    applicationContext,
+                    "\"$title\" uploaded to Paperless",
+                    Toast.LENGTH_LONG,
+                ).show()
+            }
             Result.success(Data.Builder().putString(KEY_TITLE, title).build())
         } catch (error: PaperlessApiException) {
             if (error.retryable && runAttemptCount < MAX_RETRIES) {
