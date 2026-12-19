@@ -1,0 +1,10 @@
+<resources>
+    <style name="Theme.PaperlessPrinter" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">#245C50</item>
+        <item name="colorSecondary">#4D776B</item>
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">?attr/isLightTheme</item>
+        <item name="android:statusBarColor">?android:colorBackground</item>
+        <item name="android:navigationBarColor">?android:colorBackground</item>
+    </style>
+</resources>

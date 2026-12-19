@@ -1,0 +1,6 @@
+<resources>
+    <string name="app_name">PaperlessPrinter</string>
+    <string name="share_target_name">PaperlessPrinter</string>
+    <string name="print_service_name">PaperlessPrinter</string>
+    <string name="print_service_description">Send printed documents to Paperless-ngx</string>
+</resources>
