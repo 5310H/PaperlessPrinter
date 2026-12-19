@@ -122,8 +122,6 @@ class PaperlessPrintService : PrintService() {
 
         override fun onStopPrinterStateTracking(printerId: PrinterId) = Unit
 
-        override fun onRequestCustomPrinterIcon(printerId: PrinterId) = Unit
-
         override fun onDestroy() = Unit
     }
 }

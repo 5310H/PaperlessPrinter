@@ -29,7 +29,12 @@ class UploadWorker(context: Context, parameters: WorkerParameters) :
         try {
             val settings = SettingsRepository(applicationContext).load()
             PaperlessUploader().upload(settings, file, title) { percent ->
-                setProgressAsync(Data.Builder().putInt(KEY_PROGRESS, percent).build())
+                setProgressAsync(
+                    Data.Builder()
+                        .putInt(KEY_PROGRESS, percent)
+                        .putString(KEY_TITLE, title)
+                        .build(),
+                )
             }
             file.delete()
             Result.success(Data.Builder().putString(KEY_TITLE, title).build())
@@ -56,7 +61,11 @@ class UploadWorker(context: Context, parameters: WorkerParameters) :
     }
 
     private fun errorData(message: String) =
-        Data.Builder().putString(KEY_ERROR, message).putString(KEY_TITLE, inputData.getString(KEY_TITLE)).build()
+        Data.Builder()
+            .putString(KEY_ERROR, message)
+            .putString(KEY_TITLE, inputData.getString(KEY_TITLE))
+            .putString(KEY_FILE, inputData.getString(KEY_FILE))
+            .build()
 
     companion object {
         const val TAG = "paperless_upload"
@@ -64,6 +73,7 @@ class UploadWorker(context: Context, parameters: WorkerParameters) :
         const val KEY_TITLE = "title"
         const val KEY_PROGRESS = "progress"
         const val KEY_ERROR = "error"
+        const val FILE_TAG_PREFIX = "paperless-upload-file:"
         const val MAX_RETRIES = 9
 
         fun enqueueUri(context: Context, uri: android.net.Uri, title: String): UUID {
@@ -121,6 +131,7 @@ class UploadWorker(context: Context, parameters: WorkerParameters) :
                         .build(),
                 )
                 .addTag(TAG)
+                .addTag("$FILE_TAG_PREFIX${file.absolutePath}")
                 .setConstraints(
                     Constraints.Builder()
                         .setRequiredNetworkType(NetworkType.CONNECTED)

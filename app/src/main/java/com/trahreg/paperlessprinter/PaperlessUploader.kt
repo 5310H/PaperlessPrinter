@@ -7,8 +7,9 @@ import okhttp3.Request
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.asRequestBody
 import okhttp3.HttpUrl.Companion.toHttpUrl
-import okio.BufferedSink
 import okio.Buffer
+import okio.ForwardingSink
+import okio.buffer
 import org.json.JSONObject
 import java.io.File
 import java.io.IOException
@@ -52,18 +53,19 @@ class PaperlessUploader {
             override fun contentType() = delegate.contentType()
             override fun contentLength() = delegate.contentLength()
 
-            override fun writeTo(sink: BufferedSink) {
+            override fun writeTo(sink: okio.BufferedSink) {
                 var written = 0L
-                val countingSink = object : BufferedSink by sink {
-                    override fun write(source: Buffer, byteCount: Long): BufferedSink {
-                        sink.write(source, byteCount)
+                val countingSink = object : ForwardingSink(sink) {
+                    override fun write(source: Buffer, byteCount: Long) {
+                        super.write(source, byteCount)
                         written += byteCount
                         val total = contentLength()
                         if (total > 0) onProgress((written * 100 / total).toInt())
-                        return this
                     }
                 }
-                delegate.writeTo(countingSink)
+                val bufferedSink = countingSink.buffer()
+                delegate.writeTo(bufferedSink)
+                bufferedSink.flush()
             }
         }
 

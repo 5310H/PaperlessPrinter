@@ -167,7 +167,7 @@ class MainActivity : AppCompatActivity() {
                 setPadding(0, dp(8), 0, dp(12))
             }
             val title = info.outputData.getString(UploadWorker.KEY_TITLE)
-                ?: info.inputData.getString(UploadWorker.KEY_TITLE)
+                ?: info.progress.getString(UploadWorker.KEY_TITLE)
                 ?: "Document"
             val progress = info.progress.getInt(UploadWorker.KEY_PROGRESS, -1)
             val status = when (info.state) {
@@ -195,7 +195,7 @@ class MainActivity : AppCompatActivity() {
                 actions.addView(Button(this).apply {
                     text = "Retry"
                     setOnClickListener {
-                        val path = info.inputData.getString(UploadWorker.KEY_FILE)
+                        val path = uploadFilePath(info)
                         val file = path?.let(::File)
                         if (file != null && file.isFile) {
                             lifecycleScope.launch {
@@ -222,7 +222,7 @@ class MainActivity : AppCompatActivity() {
                     text = "Dismiss"
                     setOnClickListener {
                         dismissedUploads.edit().putBoolean(info.id.toString(), true).apply()
-                        val path = info.inputData.getString(UploadWorker.KEY_FILE)
+                        val path = uploadFilePath(info)
                         val pending = File(filesDir, "pending-uploads").canonicalFile
                         val file = path?.let(::File)?.canonicalFile
                         if (file != null && file.parentFile == pending) file.delete()
@@ -238,6 +238,11 @@ class MainActivity : AppCompatActivity() {
             uploadList.addView(item)
         }
     }
+
+    private fun uploadFilePath(info: WorkInfo): String? =
+        info.outputData.getString(UploadWorker.KEY_FILE)
+            ?: info.tags.firstOrNull { it.startsWith(UploadWorker.FILE_TAG_PREFIX) }
+                ?.removePrefix(UploadWorker.FILE_TAG_PREFIX)
 
     private fun dp(value: Int) = (value * resources.displayMetrics.density).toInt()
 }
