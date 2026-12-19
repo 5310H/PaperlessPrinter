@@ -30,7 +30,7 @@ as permanent, so confirm that ID before creating the Play Console app.
 - Choose the public app name, short and full descriptions, category, support email, and countries.
 - Prepare a 512×512 PNG store icon, feature graphic, and phone screenshots. The in-app vector icon
   is not a complete set of Play listing assets.
-- Host [the privacy policy](docs/PRIVACY_POLICY.md) at a publicly accessible HTTPS URL and enter
+- Host [the privacy policy](doc/PRIVACY_POLICY.md) at a publicly accessible HTTPS URL and enter
   that URL in Play Console.
 - Complete the Data safety form, content rating, target audience, app access, and ads declarations
   based on the final release build and actual distribution plans.
