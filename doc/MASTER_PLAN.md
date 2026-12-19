@@ -33,8 +33,11 @@ Send documents to Paperless-ngx without first opening Paperless:
 - [x] API connection test and upload metadata lookup by name.
 - [x] GitHub Actions debug APK build/artifact workflow; tagged `v*` builds attach the APK to a
   GitHub Release.
+- [x] Project source and this plan pushed to the GitHub `main` branch.
+- [x] Successful debug APK build on GitHub Actions; package metadata and debug signature verified.
 - [x] Project documentation and this maintained master plan.
-- [ ] Successful clean Android APK build on the current development machine.
+- [ ] Successful local APK build (the current ARM development environment lacks an accepted
+  Android SDK Build Tools license; GitHub Actions builds successfully).
 - [ ] Verify login with the user's API token and confirm a document appears in Paperless.
 - [ ] Test Share, multiple-file Share, and system printing on Android devices.
 - [ ] Test invalid-token and unavailable-server messages, retry, and settings persistence.
